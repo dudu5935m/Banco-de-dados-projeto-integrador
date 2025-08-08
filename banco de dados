@@ -1,0 +1,51 @@
+create database MetaFácil
+
+CREATE TABLE categorias (
+    id INT PRIMARY KEY IDENTITY(1,1),
+    nome VARCHAR(50) NOT NULL CHECK (nome IN (
+        'VIAGEM', 'PADRAO', 'CASA', 'CARRO', 'RESERVA', 'INVESTIMENTO', 'CURSO',
+        'NEGOCIO', 'APOSENTADORIA', 'CASAMENTO', 'QUITAÇAO', 'PISCINA',
+        'EQUIPAMENTOS', 'INTERCAMBIO', 'COMPRAS', 'SAUDE', 'TECNOLOGIA',
+        'EDUCAÇAO', 'EXPANSAO', 'MARKETING', 'MOTO', 'BICICLETA', 'LAZER',
+        'GAMES', 'FERIAS', 'PROJETO', 'TERRENO', 'CONSTRUÇAO', 'REFORMA'
+    ))
+);
+
+
+
+
+
+CREATE TABLE metas (
+    id INT PRIMARY KEY IDENTITY (1,1),
+    nome VARCHAR(200) NOT NULL,
+    descricao VARCHAR(MAX), -- substitui TEXT no SQL Server
+    valor_alvo DECIMAL(15,2) NOT NULL CHECK (valor_alvo > 0),
+    valor_atual DECIMAL(15,2) DEFAULT 0 CHECK (valor_atual >= 0),
+    data_limite DATE NOT NULL,
+    prioridade VARCHAR(10) NOT NULL CHECK (prioridade IN ('ALTA', 'MEDIA', 'BAIXA')),
+    categoria_id INT NOT NULL,
+    data_criacao DATETIME2 DEFAULT SYSDATETIME(),
+    data_atualizacao DATETIME2 DEFAULT SYSDATETIME(),
+    FOREIGN KEY (categoria_id) REFERENCES categorias(id)
+);
+
+
+
+
+CREATE TABLE contribuicoes (
+    id INT PRIMARY KEY IDENTITY (1,1),
+    meta_id INT NOT NULL,
+    valor DECIMAL(15,2) NOT NULL CHECK (valor > 0),
+    data_contribuicao DATE NOT NULL,
+    observacoes TEXT,
+    data_registro DATETIME2 DEFAULT SYSDATETIME(),
+    FOREIGN KEY (meta_id) REFERENCES metas(id)
+);
+
+
+
+
+CREATE INDEX idx_metas_categoria ON metas(categoria_id);
+CREATE INDEX idx_metas_prioridade ON metas(prioridade);
+CREATE INDEX idx_contribuicoes_meta ON contribuicoes(meta_id);
+CREATE INDEX idx_contribuicoes_data ON contribuicoes(data_contribuicao);
